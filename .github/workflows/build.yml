@@ -1,0 +1,26 @@
+name: Build DragonHUD
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair o projeto
+        run: unzip -o '*.zip'
+      - name: Atualizar o ForgeGradle
+        working-directory: dragonhud_1165
+        run: sed -i "s/ForgeGradle:4.1.+/ForgeGradle:5.1.+/" build.gradle
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 7.6.4
+      - name: Compilar
+        working-directory: dragonhud_1165
+        run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dragonhud-jar
+          path: dragonhud_1165/build/libs/*.jar
